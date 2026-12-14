@@ -1,0 +1,197 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Visão geral</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <!-- MENU LATERAL -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                Classe360
+                <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+            </div>
+
+            <!-- USUÁRIO LOGADO -->
+
+            <div class="profile">
+
+                <div class="profile-label">
+                    Coordenador conectado
+                </div>
+
+                <div class="profile-name">
+                    {{ coordenador.nome_completo }}
+                </div>
+
+                <div class="profile-course">
+                    {{ curso.nome }}
+                </div>
+
+            </div>
+
+            <!-- NAVEGAÇÃO -->
+
+            <div class="menu-title">
+                MENU PRINCIPAL
+            </div>
+
+            <nav class="menu">
+
+                <a href="#" class="active">
+                    <span class="menu-icon">•</span>
+                    Visão geral
+                </a>
+
+                <a href="{% url 'turmas' %}">
+                    <span class="menu-icon">•</span>
+                    Turmas
+                </a>
+
+                <a href="#">
+                    <span class="menu-icon">•</span>
+                    Conselhos
+                </a>
+
+                <a href="#">
+                    <span class="menu-icon">•</span>
+                    Importar SUAP
+                </a>
+
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link">
+                        Sair da conta
+                    </button>
+                </form>
+
+
+            </nav>
+
+            <div class="sidebar-footer">
+                IFAL • Protótipo
+            </div>
+
+        </aside>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+
+        <main class="main">
+
+            <!-- CABEÇALHO -->
+
+            <header class="topbar">
+
+                <div>
+                    <h1 class="page-title">
+                        Visão geral
+                    </h1>
+
+                    <p class="page-subtitle">
+                        Acompanhe a organização dos conselhos de classe.
+                    </p>
+                </div>
+
+            </header>
+
+
+            <!-- AVISO DE AMBIENTE VAZIO -->
+
+            <section class="notice">
+
+                Ambiente vazio: cadastre os dados para começar.
+                Nenhum dado demonstrativo será exibido.
+
+            </section>
+
+
+            <!-- CARTÕES DE INFORMAÇÃO -->
+
+            <section class="bottom-grid">
+
+                <!-- CONSELHOS -->
+
+                <div class="content-card">
+
+                    <h2 class="section-title">
+                        Conselhos em andamento
+                    </h2>
+
+                    <p class="empty-state">
+                        Nenhum item disponível.
+                    </p>
+
+                    <span class="status-empty">
+                        Vazio
+                    </span>
+
+                </div>
+
+
+                <!-- ATIVIDADES -->
+
+                <div class="content-card">
+
+                    <h2 class="section-title">
+                        Últimas atividades
+                    </h2>
+
+                    <p class="empty-state">
+                        Nenhum item disponível.
+                    </p>
+
+                    <span class="status-empty">
+                        Vazio
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- BOAS-VINDAS -->
+
+            <section class="welcome">
+
+                <h2>
+                    Bem-vindo ao Classe360
+                </h2>
+
+                <p>
+                    Quando houver dados cadastrados, eles aparecerão nesta área.
+                </p>
+
+                <p class="instruction">
+                    Selecione uma opção no menu lateral para começar.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

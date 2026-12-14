@@ -1,0 +1,118 @@
+
+/* CONFIGURAÇÕES GERAIS */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+
+:root {
+    --primary: #286B53;
+    --primary-light: #EAF5ED;
+    --secondary: #43866B;
+    --accent: #C3EBD0;
+
+    --background: #F8FAF7;
+    --surface: #FFFFFF;
+
+    --text: #303A35;
+    --text-muted: #7C8580;
+
+    --border: #E5EAE5;
+
+    --radius: 8px;
+    --shadow: 0 2px 8px rgba(40, 107, 83, 0.04);
+}
+
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* TÍTULOS */
+
+.page-title {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.page-subtitle {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+/* BOTÕES */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--secondary);
+}
+
+/* CARTÕES */
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+    .page-title {
+        font-size: 21px;
+    }
+}

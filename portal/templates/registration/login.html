@@ -1,0 +1,93 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | Classe360</title>
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/login.css' %}">
+</head>
+<body class="login-page">
+
+    <main class="login-container">
+
+        <section class="login-intro">
+            <div class="login-brand">
+                <h1>Classe360</h1>
+                <span>GESTÃO DO CONSELHO</span>
+            </div>
+
+            <div class="intro-content">
+                <h2>Organização e acompanhamento acadêmico em um só lugar.</h2>
+                <p>
+                    Uma plataforma para facilitar a gestão das turmas,
+                    o acompanhamento dos alunos e os conselhos de classe.
+                </p>
+            </div>
+
+            <span class="intro-footer">Classe360 · Gestão acadêmica</span>
+        </section>
+
+        <section class="login-form-section">
+            <div class="login-card">
+
+                <div class="login-heading">
+                    <span>ÁREA RESTRITA</span>
+                    <h2>Bem-vindo!</h2>
+                    <p>Entre com suas credenciais para continuar.</p>
+                </div>
+
+                {% if form.errors %}
+                    <div class="login-error">
+                        Usuário ou senha incorretos. Verifique seus dados.
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label for="id_username">Nome de usuário</label>
+                        <input
+                            type="text"
+                            name="username"
+                            id="id_username"
+                            placeholder="Digite seu usuário"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="id_password">Senha</label>
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            placeholder="Digite sua senha"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <button type="submit" class="login-button">
+                        Entrar
+                    </button>
+                </form>
+
+                <p class="login-security">
+                    Acesso exclusivo para coordenadores cadastrados.
+                </p>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

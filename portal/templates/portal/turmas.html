@@ -1,0 +1,145 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Turmas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                Classe360
+                <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+            </div>
+
+            <div class="profile">
+                <div class="profile-label">Coordenador conectado</div>
+                <div class="profile-name">{{ coordenador.nome_completo }}</div>
+                <div class="profile-course">{{ coordenador.curso.nome }}</div>
+            </div>
+
+            <div class="menu-title">MENU PRINCIPAL</div>
+
+            <nav class="menu">
+
+                <a href="{% url 'home' %}">
+                    <span class="menu-icon">•</span>
+                    Visão geral
+                </a>
+
+                <a href="{% url 'turmas' %}" class="active">
+                    <span class="menu-icon">•</span>
+                    Turmas
+                </a>
+
+                <a href="#">
+                    <span class="menu-icon">•</span>
+                    Conselhos
+                </a>
+
+                <a href="#">
+                    <span class="menu-icon">•</span>
+                    Importar SUAP
+                </a>
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link">
+                        Sair da conta
+                    </button>
+                </form>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                IFAL • Protótipo
+            </div>
+
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <h1 class="page-title">Turmas</h1>
+
+                    <p class="page-subtitle">
+                        Consulte as turmas do curso de {{ coordenador.curso.nome }}.
+                    </p>
+                </div>
+            </header>
+
+            <section class="notice">
+                Exibindo somente as turmas vinculadas ao seu curso.
+            </section>
+
+            <section class="bottom-grid">
+
+                
+<section class="content-card">
+
+    <h2 class="section-title">
+        Turmas cadastradas
+    </h2>
+
+    <div class="turmas-grid">
+
+        {% for turma in turmas %}
+
+            <a href="{% url 'alunos_turma' turma.codigo %}" class="turma-card">
+
+                <div class="turma-info">
+
+                    <span class="turma-codigo">
+                        {{ turma.codigo }}
+                    </span>
+
+                    <span class="turma-detalhes">
+                        {{ turma.get_serie_display }} •
+                        {{ turma.get_turno_display }}
+                    </span>
+
+                </div>
+
+                <span class="turma-seta">›</span>
+
+            </a>
+
+        {% empty %}
+
+            <p class="empty-state">
+                Nenhuma turma cadastrada para este curso.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
