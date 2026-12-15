@@ -2,8 +2,17 @@
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
+from .forms import ImportacaoPlanilhaForm
+from portal.services.leitor_excel import ler_planilha
+from portal.services.importador import importar_dados
 
-from .models import Coordenador, Turma
+from .models import (
+    Coordenador,
+    Turma,
+    Aluno,
+    RegistroEtapa,
+    RegistroComponente,
+)
 
 
 @login_required
@@ -53,3 +62,208 @@ def lista_turmas(request):
     }
 
     return render(request, 'portal/turmas.html', context)
+
+
+@login_required
+def importar_planilha(request):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    if request.method == 'POST':
+        form = ImportacaoPlanilhaForm(
+            request.POST,
+            request.FILES,
+            coordenador=coordenador
+        )
+
+        if form.is_valid():
+            turma = form.cleaned_data['turma']
+            arquivo = form.cleaned_data['arquivo']
+
+            try:
+                # Lê e valida a planilha
+                dados = ler_planilha(arquivo)
+
+                # Grava os dados no banco
+                resultado = importar_dados(dados, turma)
+
+                return render(request, 'portal/importacao.html', {
+                    'form': ImportacaoPlanilhaForm(
+                        coordenador=coordenador
+                    ),
+                    'coordenador': coordenador,
+                    'sucesso': True,
+                    'turma': turma,
+                    'resultado': resultado,
+                })
+
+            except ValueError as erro:
+                form.add_error('arquivo', str(erro))
+
+            except Exception:
+                form.add_error(
+                    None,
+                    'Ocorreu um erro durante a importação. '
+                    'Nenhuma alteração parcial foi mantida.'
+                )
+
+    else:
+        form = ImportacaoPlanilhaForm(
+            coordenador=coordenador
+        )
+
+    return render(request, 'portal/importacao.html', {
+        'form': form,
+        'coordenador': coordenador,
+    })
+
+@login_required
+def alunos_turma(request, codigo):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    turma = Turma.objects.filter(
+        codigo=codigo,
+        curso=coordenador.curso
+    ).first()
+
+    if turma is None:
+        return HttpResponseForbidden(
+            'Esta turma não pertence ao seu curso.'
+        )
+
+    alunos = turma.alunos.all().order_by('nome_completo')
+
+    return render(request, 'portal/alunos.html', {
+        'coordenador': coordenador,
+        'turma': turma,
+        'alunos': alunos,
+    })
+
+
+NOMES_COMPONENTES = {
+    'INT.3899': 'Desenho Assistido por Computador',
+    'INT.3900': 'Materiais de Construção',
+    'INT.3901': 'Desenho Arquitetônico I',
+    'INT.3902': 'Informática',
+    'INT.3903': 'Física',
+    'INT.3904': 'Química',
+    'INT.3905': 'Educação Física',
+    'INT.3906': 'Filosofia',
+    'INT.3907': 'Sociologia',
+    'INT.3908': 'Artes',
+    'INT.3909': 'Matemática',
+    'INT.3910': 'Biologia',
+    'INT.3911': 'Língua Inglesa',
+    'INT.3912': 'Geografia',
+    'INT.3913': 'História',
+    'INT.3914': 'Língua Portuguesa',
+}
+
+
+@login_required
+def detalhes_aluno(request, codigo, aluno_id):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    turma = Turma.objects.filter(
+        codigo=codigo,
+        curso=coordenador.curso
+    ).first()
+
+    if turma is None:
+        return HttpResponseForbidden(
+            'Esta turma não pertence ao seu curso.'
+        )
+
+    aluno = Aluno.objects.filter(
+        id=aluno_id,
+        turma=turma
+    ).first()
+
+    if aluno is None:
+        return HttpResponseForbidden(
+            'Aluno não encontrado nesta turma.'
+        )
+
+    
+    etapa_selecionada = request.GET.get('etapa', 'todas')
+
+    registros_etapa = (
+        RegistroEtapa.objects
+        .filter(aluno=aluno, etapa__turma=turma)
+        .select_related('etapa')
+        .prefetch_related('etapa__componentes')
+        .order_by('etapa__nome')
+    )
+
+    if etapa_selecionada != 'todas':
+        registros_etapa = registros_etapa.filter(
+            etapa__nome=etapa_selecionada
+        )
+
+    registros_componentes = (
+        RegistroComponente.objects
+        .filter(aluno=aluno, componente__etapa__turma=turma)
+        .select_related('componente')
+    )
+
+    registros_por_componente = {
+        registro.componente_id: registro
+        for registro in registros_componentes
+    }
+
+    etapas = []
+
+    for registro_etapa in registros_etapa:
+        componentes = []
+
+        for componente in registro_etapa.etapa.componentes.all():
+            registro = registros_por_componente.get(componente.id)
+
+            componentes.append({
+                'codigo': componente.codigo,
+                'nome': NOMES_COMPONENTES.get(
+                    componente.codigo,
+                    componente.codigo
+                ),
+                'carga_horaria': componente.carga_horaria,
+                'nota': registro.nota if registro else '',
+                'faltas': registro.faltas if registro else '',
+                'situacao': registro.situacao if registro else '',
+            })
+
+        etapas.append({
+            'nome': registro_etapa.etapa.get_nome_display(),
+            'media': registro_etapa.media,
+            'componentes': componentes,
+        })
+
+    return render(request, 'portal/detalhes_aluno.html', {
+        'coordenador': coordenador,
+        'turma': turma,
+        'aluno': aluno,
+        'etapas': etapas,
+        'etapa_selecionada': etapa_selecionada,
+    })

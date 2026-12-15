@@ -4,4 +4,15 @@ from . import views
 urlpatterns = [
     path('', views.home, name='home'),
     path('turmas/', views.lista_turmas, name='turmas'),
+    path('importar/', views.importar_planilha, name='importar_planilha'),
+    path(
+    'turmas/<str:codigo>/alunos/',
+    views.alunos_turma,
+    name='alunos_turma'
+    ),
+    path(
+    'turmas/<str:codigo>/alunos/<int:aluno_id>/',
+    views.detalhes_aluno,
+    name='detalhes_aluno'
+    ),
 ]

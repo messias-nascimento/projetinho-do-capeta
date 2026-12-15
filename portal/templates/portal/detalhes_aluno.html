@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desempenho do aluno | Classe360</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/detalhes_aluno.css' %}">
+</head>
+<body>
+
+    <main class="conteudo">
+        <a href="{% url 'alunos_turma' turma.codigo %}">
+            ← Voltar para alunos da turma
+        </a>
+
+        <header>
+            <h1>{{ aluno.nome_completo }}</h1>
+            <p>Turma {{ turma.codigo }} | {{ turma.curso.nome }}</p>
+        </header>
+
+
+        <form method="GET" class="filtro-etapa">
+            <label for="etapa">Filtrar por etapa:</label>
+
+            <select name="etapa" id="etapa" onchange="this.form.submit()">
+                <option value="todas"
+                    {% if etapa_selecionada == 'todas' %}selected{% endif %}>
+                    Todas as etapas
+                </option>
+
+                <option value="1"
+                    {% if etapa_selecionada == '1' %}selected{% endif %}>
+                    Etapa 1
+                </option>
+
+                <option value="2"
+                    {% if etapa_selecionada == '2' %}selected{% endif %}>
+                    Etapa 2
+                </option>
+
+                <option value="3"
+                    {% if etapa_selecionada == '3' %}selected{% endif %}>
+                    Etapa 3
+                </option>
+
+                <option value="4"
+                    {% if etapa_selecionada == '4' %}selected{% endif %}>
+                    Etapa 4
+                </option>
+
+                <option value="F"
+                    {% if etapa_selecionada == 'F' %}selected{% endif %}>
+                    Etapa Final
+                </option>
+            </select>
+        </form>
+
+
+        {% for etapa in etapas %}
+            <section class="etapa-aluno">
+                <h2>{{ etapa.nome }}</h2>
+                <p><strong>Média da etapa:</strong> {{ etapa.media }}</p>
+
+                <div class="tabela-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sigla</th>
+                                <th>Matéria</th>
+                                <th>Carga horária</th>
+                                <th>Nota</th>
+                                <th>Faltas</th>
+                                <th>Situação</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for componente in etapa.componentes %}
+                                <tr>
+                                    <td>{{ componente.codigo }}</td>
+                                    <td>{{ componente.nome }}</td>
+                                    <td>{{ componente.carga_horaria }}</td>
+                                    <td>{{ componente.nota }}</td>
+                                    <td>{{ componente.faltas }}</td>
+                                    <td>{{ componente.situacao }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% empty %}
+            <p>Não existem informações acadêmicas para este aluno.</p>
+        {% endfor %}
+    </main>
+
+</body>
+</html>

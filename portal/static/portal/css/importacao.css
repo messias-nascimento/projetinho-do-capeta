@@ -1,0 +1,82 @@
+
+/* PÁGINA DE IMPORTAÇÃO */
+
+.importacao-grid {
+    display: block;
+}
+
+.importacao-card {
+    width: 100%;
+    max-width: 850px;
+}
+
+.importacao-descricao {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.importacao-form p {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.importacao-form label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.importacao-form select,
+.importacao-form input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 12px;
+}
+
+.importacao-form select:focus,
+.importacao-form input[type="file"]:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(40, 107, 83, 0.10);
+}
+
+.importacao-form .helptext {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.importacao-form .errorlist {
+    color: #A33B35;
+    font-size: 11px;
+    list-style: none;
+}
+
+.importacao-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.importacao-btn:hover {
+    background: var(--secondary);
+}
+
+.importacao-retorno {
+    margin-top: 20px;
+}

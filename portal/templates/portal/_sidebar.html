@@ -1,0 +1,55 @@
+
+<aside class="sidebar">
+
+    <div class="brand">
+        Classe360
+        <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+    </div>
+
+    <div class="profile">
+        <div class="profile-label">Coordenador conectado</div>
+        <div class="profile-name">{{ coordenador.nome_completo }}</div>
+        <div class="profile-course">{{ coordenador.curso.nome }}</div>
+    </div>
+
+    <div class="menu-title">MENU PRINCIPAL</div>
+
+    <nav class="menu">
+
+        <a href="{% url 'home' %}"
+           class="{% if menu_ativo == 'home' %}active{% endif %}">
+            <span class="menu-icon">•</span>
+            Visão geral
+        </a>
+
+        <a href="{% url 'turmas' %}"
+           class="{% if menu_ativo == 'turmas' %}active{% endif %}">
+            <span class="menu-icon">•</span>
+            Turmas
+        </a>
+
+        <a href="#">
+            <span class="menu-icon">•</span>
+            Conselhos
+        </a>
+
+        <a href="{% url 'importar_planilha' %}"
+           class="{% if menu_ativo == 'importar' %}active{% endif %}">
+            <span class="menu-icon">•</span>
+            Importar SUAP
+        </a>
+
+        <form method="post" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-link">
+                Sair da conta
+            </button>
+        </form>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        IFAL • Protótipo
+    </div>
+
+</aside>

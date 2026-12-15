@@ -3,7 +3,16 @@ from django.contrib import admin
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Curso, Coordenador, Turma
+from .models import (
+    Curso,
+    Coordenador,
+    Turma,
+    Aluno,
+    Etapa,
+    ComponenteEtapa,
+    RegistroEtapa,
+    RegistroComponente,
+)
 
 
 @admin.register(Curso)
@@ -87,3 +96,35 @@ class TurmaAdmin(admin.ModelAdmin):
     search_fields = ('codigo',)
     list_filter = ('curso', 'turno', 'serie')
     ordering = ('codigo',)
+
+@admin.register(Aluno)
+class AlunoAdmin(admin.ModelAdmin):
+    list_display = ('nome_completo', 'turma')
+    search_fields = ('nome_completo',)
+    list_filter = ('turma',)
+
+@admin.register(Etapa)
+class EtapaAdmin(admin.ModelAdmin):
+    list_display = ('nome', 'turma')
+    list_filter = ('nome', 'turma')
+
+
+@admin.register(ComponenteEtapa)
+class ComponenteEtapaAdmin(admin.ModelAdmin):
+    list_display = ('codigo', 'etapa', 'ordem', 'carga_horaria')
+    list_filter = ('etapa',)
+    search_fields = ('codigo',)
+
+
+@admin.register(RegistroEtapa)
+class RegistroEtapaAdmin(admin.ModelAdmin):
+    list_display = ('aluno', 'etapa', 'media')
+    list_filter = ('etapa',)
+    search_fields = ('aluno__nome_completo',)
+
+
+@admin.register(RegistroComponente)
+class RegistroComponenteAdmin(admin.ModelAdmin):
+    list_display = ('aluno', 'componente', 'nota', 'faltas', 'situacao')
+    list_filter = ('componente__etapa',)
+    search_fields = ('aluno__nome_completo', 'componente__codigo')

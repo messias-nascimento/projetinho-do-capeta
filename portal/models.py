@@ -101,3 +101,122 @@ class Turma(models.Model):
 
     def __str__(self):
         return self.codigo
+
+class Aluno(models.Model):
+    nome_completo = models.CharField(max_length=200)
+
+    turma = models.ForeignKey(
+        Turma,
+        on_delete=models.PROTECT,
+        related_name='alunos'
+    )
+
+    def __str__(self):
+        return self.nome_completo
+
+
+class Etapa(models.Model):
+    NOME_CHOICES = [
+        ('1', 'Etapa 1'),
+        ('2', 'Etapa 2'),
+        ('3', 'Etapa 3'),
+        ('4', 'Etapa 4'),
+        ('F', 'Etapa Final'),
+    ]
+
+    turma = models.ForeignKey(
+        Turma,
+        on_delete=models.CASCADE,
+        related_name='etapas'
+    )
+
+    nome = models.CharField(
+        max_length=1,
+        choices=NOME_CHOICES
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['turma', 'nome'],
+                name='etapa_unica_por_turma'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.get_nome_display()} - {self.turma}'
+
+
+class ComponenteEtapa(models.Model):
+    etapa = models.ForeignKey(
+        Etapa,
+        on_delete=models.CASCADE,
+        related_name='componentes'
+    )
+
+    codigo = models.CharField(max_length=30)
+    ordem = models.PositiveSmallIntegerField()
+    carga_horaria = models.CharField(max_length=30, blank=True)
+
+    class Meta:
+        ordering = ['ordem']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['etapa', 'ordem'],
+                name='componente_unico_por_ordem'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.codigo} - {self.etapa}'
+
+
+class RegistroEtapa(models.Model):
+    aluno = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name='registros_etapa'
+    )
+
+    etapa = models.ForeignKey(
+        Etapa,
+        on_delete=models.CASCADE,
+        related_name='registros'
+    )
+
+    media = models.CharField(max_length=30, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['aluno', 'etapa'],
+                name='registro_unico_por_aluno_etapa'
+            )
+        ]
+
+
+class RegistroComponente(models.Model):
+    aluno = models.ForeignKey(
+        Aluno,
+        on_delete=models.CASCADE,
+        related_name='registros_componentes'
+    )
+
+    componente = models.ForeignKey(
+        ComponenteEtapa,
+        on_delete=models.CASCADE,
+        related_name='registros'
+    )
+
+    nota = models.CharField(max_length=30, blank=True)
+    faltas = models.CharField(max_length=30, blank=True)
+    situacao = models.CharField(max_length=30, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['aluno', 'componente'],
+                name='registro_unico_por_aluno_componente'
+            )
+        ]
+

@@ -1,0 +1,136 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Importar planilha</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/importacao.css' %}">
+</head>
+
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                Classe360
+                <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+            </div>
+
+            <div class="profile">
+                <div class="profile-label">Coordenador conectado</div>
+                <div class="profile-name">{{ coordenador.nome_completo }}</div>
+                <div class="profile-course">{{ coordenador.curso.nome }}</div>
+            </div>
+
+            <div class="menu-title">MENU PRINCIPAL</div>
+
+            <nav class="menu">
+
+                <a href="{% url 'home' %}">
+                    <span class="menu-icon">•</span>
+                    Visão geral
+                </a>
+
+                <a href="{% url 'turmas' %}">
+                    <span class="menu-icon">•</span>
+                    Turmas
+                </a>
+
+                <a href="#">
+                    <span class="menu-icon">•</span>
+                    Conselhos
+                </a>
+
+                <a href="{% url 'importar_planilha' %}" class="active">
+                    <span class="menu-icon">•</span>
+                    Importar SUAP
+                </a>
+
+                <form method="post" action="{% url 'logout' %}" class="logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-link">
+                        Sair da conta
+                    </button>
+                </form>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                IFAL • Protótipo
+            </div>
+
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <div>
+                    <h1 class="page-title">Importar planilha</h1>
+
+                    <p class="page-subtitle">
+                        Importe os dados acadêmicos de uma turma.
+                    </p>
+                </div>
+            </header>
+
+            <section class="notice">
+                Selecione a turma correspondente à planilha Excel.
+                Os dados serão conferidos antes da importação.
+            </section>
+
+            <section class="importacao-grid">
+
+                <div class="content-card importacao-card">
+
+                    <h2 class="section-title">
+                        Nova importação
+                    </h2>
+
+                    <p class="empty-state">
+                        Selecione a turma e escolha o arquivo Excel.
+                    </p>
+
+                    <form method="POST" enctype="multipart/form-data" class="importacao-form">
+
+                        {% csrf_token %}
+
+                        {{ form.as_p }}
+
+                        <button type="submit" class="importacao-btn">
+                            Enviar planilha
+                        </button>
+                    </form>
+
+                    {% if turma and arquivo %}
+                        <section class="notice importacao-retorno">
+                            Arquivo recebido: {{ arquivo.name }}.
+                            Turma selecionada: {{ turma.codigo }}.
+                            A importação ainda não foi realizada.
+                        </section>
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
