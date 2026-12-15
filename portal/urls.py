@@ -15,4 +15,10 @@ urlpatterns = [
     views.detalhes_aluno,
     name='detalhes_aluno'
     ),
+    path(
+    'conselho/criar/',
+    views.criar_conselho,
+    name='criar_conselho'
+    ),
+    path('conselhos/', views.conselhos, name='conselhos'),
 ]

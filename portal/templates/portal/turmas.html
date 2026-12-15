@@ -50,7 +50,7 @@
                     Turmas
                 </a>
 
-                <a href="#">
+                <a href="{% url 'conselhos' %}">
                     <span class="menu-icon">•</span>
                     Conselhos
                 </a>
@@ -93,53 +93,125 @@
 
             <section class="bottom-grid">
 
-                
-<section class="content-card">
+                <!-- TURMAS CADASTRADAS -->
+                <section class="content-card">
 
-    <h2 class="section-title">
-        Turmas cadastradas
-    </h2>
+                    <h2 class="section-title">
+                        Turmas cadastradas
+                    </h2>
 
-    <div class="turmas-grid">
+                    <div class="turmas-grid">
 
-        {% for turma in turmas %}
+                        {% for turma in turmas %}
 
-            <a href="{% url 'alunos_turma' turma.codigo %}" class="turma-card">
+                            <a href="{% url 'alunos_turma' turma.codigo %}" class="turma-card">
 
-                <div class="turma-info">
+                                <div class="turma-info">
 
-                    <span class="turma-codigo">
-                        {{ turma.codigo }}
-                    </span>
+                                    <span class="turma-codigo">
+                                        {{ turma.codigo }}
+                                    </span>
 
-                    <span class="turma-detalhes">
-                        {{ turma.get_serie_display }} •
-                        {{ turma.get_turno_display }}
-                    </span>
+                                    <span class="turma-detalhes">
+                                        {{ turma.get_serie_display }} •
+                                        {{ turma.get_turno_display }}
+                                    </span>
 
-                </div>
+                                </div>
 
-                <span class="turma-seta">›</span>
+                                <span class="turma-seta">›</span>
 
-            </a>
+                            </a>
 
-        {% empty %}
+                        {% empty %}
 
-            <p class="empty-state">
-                Nenhuma turma cadastrada para este curso.
-            </p>
+                            <p class="empty-state">
+                                Nenhuma turma cadastrada para este curso.
+                            </p>
 
-        {% endfor %}
+                        {% endfor %}
 
-    </div>
+                    </div>
 
-</section>
+                </section>
+
+                <!-- CRIAÇÃO DO CONSELHO -->
+                <section class="content-card conselho-form">
+
+                    <h2 class="section-title">
+                        Conselho de Classe
+                    </h2>
+
+                    <p>
+                        Registre um novo Conselho de Classe para as turmas do seu curso.
+                    </p>
+
+                    <button
+                        type="button"
+                        id="btnMostrarFormulario"
+                        onclick="alternarFormulario()">
+                        Criar Conselho de Classe
+                    </button>
+
+                    <div id="formularioConselho" hidden>
+
+                        <form method="POST" action="{% url 'criar_conselho' %}">
+                            {% csrf_token %}
+
+                            {{ form_conselho.non_field_errors }}
+
+                            <div>
+                                {{ form_conselho.ano_letivo.label_tag }}
+                                {{ form_conselho.ano_letivo }}
+                                {{ form_conselho.ano_letivo.errors }}
+                            </div>
+
+                            <div>
+                                {{ form_conselho.etapa.label_tag }}
+                                {{ form_conselho.etapa }}
+                                {{ form_conselho.etapa.errors }}
+                            </div>
+
+                            <div>
+                                {{ form_conselho.turmas.label_tag }}
+                                {{ form_conselho.turmas }}
+                                {{ form_conselho.turmas.errors }}
+
+                                <small>
+                                    {{ form_conselho.turmas.help_text }}
+                                </small>
+                            </div>
+
+                            <button type="submit">
+                                Registrar conselho
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </section>
 
             </section>
 
         </main>
 
     </div>
+
+    <script>
+        function alternarFormulario() {
+
+            const formulario = document.getElementById('formularioConselho');
+            const botao = document.getElementById('btnMostrarFormulario');
+
+            formulario.hidden = !formulario.hidden;
+
+            botao.textContent = formulario.hidden
+                ? 'Criar Conselho de Classe'
+                : 'Fechar formulário';
+
+        }
+    </script>
 
 </body>
 </html>

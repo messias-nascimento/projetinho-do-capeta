@@ -255,3 +255,119 @@ class HistoricoImportacao(models.Model):
 
     def __str__(self):
         return f'{self.arquivo} - {self.get_status_display()}'
+
+
+class ConselhoClasse(models.Model):
+
+    ETAPA_CHOICES = [
+        ('1', '1ª Etapa'),
+        ('2', '2ª Etapa'),
+        ('3', '3ª Etapa'),
+        ('4', '4ª Etapa'),
+    ]
+
+    STATUS_CHOICES = [
+        ('aberto', 'Em andamento'),
+        ('finalizado', 'Finalizado'),
+    ]
+
+    curso = models.ForeignKey(
+        Curso,
+        on_delete=models.PROTECT,
+        related_name='conselhos'
+    )
+
+    ano_letivo = models.PositiveIntegerField()
+
+    etapa = models.CharField(
+        max_length=1,
+        choices=ETAPA_CHOICES
+    )
+
+    data_criacao = models.DateTimeField(auto_now_add=True)
+
+    data_finalizacao = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    status = models.CharField(
+        max_length=12,
+        choices=STATUS_CHOICES,
+        default='aberto'
+    )
+
+    turmas = models.ManyToManyField(
+        Turma,
+        through='TurmaConselho',
+        related_name='conselhos'
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['curso', 'ano_letivo', 'etapa'],
+                name='conselho_unico_curso_ano_etapa'
+            )
+        ]
+        ordering = ['-ano_letivo', 'etapa']
+
+    def __str__(self):
+        return f'{self.curso} - {self.ano_letivo} - {self.get_etapa_display()}'
+
+class TurmaConselho(models.Model):
+
+    conselho = models.ForeignKey(
+        ConselhoClasse,
+        on_delete=models.CASCADE,
+        related_name='turmas_vinculadas'
+    )
+
+    turma = models.ForeignKey(
+        Turma,
+        on_delete=models.PROTECT,
+        related_name='vinculos_conselho'
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['conselho', 'turma'],
+                name='turma_unica_por_conselho'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.conselho} - {self.turma}'
+
+class RegistroConselho(models.Model):
+
+    conselho = models.ForeignKey(
+        ConselhoClasse,
+        on_delete=models.CASCADE,
+        related_name='registros'
+    )
+
+    aluno = models.ForeignKey(
+        Aluno,
+        on_delete=models.PROTECT,
+        related_name='registros_conselho'
+    )
+
+    observacoes = models.TextField(blank=True)
+    dificuldades = models.TextField(blank=True)
+    avancos = models.TextField(blank=True)
+    encaminhamentos = models.TextField(blank=True)
+    parecer_final = models.TextField(blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['conselho', 'aluno'],
+                name='registro_unico_aluno_conselho'
+            )
+        ]
+
+    def __str__(self):
+        return f'{self.aluno} - {self.conselho}'
+

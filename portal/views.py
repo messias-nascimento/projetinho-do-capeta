@@ -2,14 +2,16 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
-from .forms import ImportacaoPlanilhaForm
+from .forms import ImportacaoPlanilhaForm, ConselhoClasseForm
 from portal.services.leitor_excel import ler_planilha
 from portal.services.importador import importar_dados
+from django.contrib import messages
+from django.db import IntegrityError, transaction
 
 from .models import (
     Curso, Coordenador, Turma, Aluno,
     Etapa, ComponenteEtapa, RegistroEtapa, RegistroComponente,
-    HistoricoImportacao 
+    HistoricoImportacao, TurmaConselho,
 )
 @login_required
 def home(request):
@@ -52,14 +54,17 @@ def lista_turmas(request):
         curso=coordenador.curso
     ).order_by('codigo')
 
+    form_conselho = ConselhoClasseForm(
+        coordenador=coordenador
+    )
+
     context = {
         'coordenador': coordenador,
         'turmas': turmas,
+        'form_conselho': form_conselho,
     }
 
     return render(request, 'portal/turmas.html', context)
-
-
 
 @login_required
 def importar_planilha(request):
@@ -280,3 +285,69 @@ def detalhes_aluno(request, codigo, aluno_id):
         'etapas': etapas,
         'etapa_selecionada': etapa_selecionada,
     })
+
+   
+
+@login_required
+def criar_conselho(request):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    if request.method != 'POST':
+        return redirect('turmas')
+
+    form = ConselhoClasseForm(
+        request.POST,
+        coordenador=coordenador
+    )
+
+    if form.is_valid():                                                                                                                                                                                                                                                                                                                                                                  
+        try:
+            with transaction.atomic():
+                conselho = form.save(commit=False)
+                conselho.curso = coordenador.curso
+                conselho.save()
+
+                turmas = form.cleaned_data['turmas']
+
+                TurmaConselho.objects.bulk_create([
+                    TurmaConselho(
+                        conselho=conselho,
+                        turma=turma
+                    )
+                    for turma in turmas
+                ])
+
+            messages.success(
+                request,
+                'Conselho de Classe registrado com sucesso!'
+            )
+            return redirect('turmas')
+
+        except IntegrityError:
+            form.add_error(
+                None,
+                'Já existe um conselho para esse curso, ano e etapa.'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       
+            )
+                                                                                                                                                                                                                 
+    turmas = Turma.objects.filter(
+        curso=coordenador.curso
+    ).order_by('codigo')
+
+    return render(request, 'portal/turmas.html', {
+        'coordenador': coordenador,
+        'turmas': turmas,
+        'form_conselho': form,
+    })
+
+
+@login_required
+def conselhos(request):
+    return render(request, 'portal/conselhos.html')  

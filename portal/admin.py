@@ -11,7 +11,10 @@ from .models import (
     Etapa,
     ComponenteEtapa,
     RegistroEtapa,
-    RegistroComponente,
+    RegistroComponente, 
+    ConselhoClasse, 
+    TurmaConselho, 
+    RegistroConselho,
 )
 
 
@@ -128,3 +131,7 @@ class RegistroComponenteAdmin(admin.ModelAdmin):
     list_display = ('aluno', 'componente', 'nota', 'faltas', 'situacao')
     list_filter = ('componente__etapa',)
     search_fields = ('aluno__nome_completo', 'componente__codigo')
+
+admin.site.register(ConselhoClasse)
+admin.site.register(TurmaConselho)
+admin.site.register(RegistroConselho)
