@@ -14,6 +14,7 @@ from .models import (
     HistoricoImportacao, TurmaConselho, ConselhoClasse, RegistroConselho,
 )
 
+
 @login_required
 def home(request):
     try:
@@ -41,11 +42,19 @@ def home(request):
         .order_by('-ano_letivo', 'etapa')
     )
 
+    ultimas_importacoes = (
+        HistoricoImportacao.objects
+        .filter(turma__curso=coordenador.curso)
+        .select_related('turma')
+        .order_by('-data_importacao')[:5]
+    )
+
     context = {
         'coordenador': coordenador,
         'curso': coordenador.curso,
         'turmas': turmas,
         'conselhos_em_andamento': conselhos_em_andamento,
+        'ultimas_importacoes': ultimas_importacoes,
     }
 
     return render(request, 'portal/home.html', context)

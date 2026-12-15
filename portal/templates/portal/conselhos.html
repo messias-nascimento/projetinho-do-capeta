@@ -1,3 +1,4 @@
+
 {% load static %}
 
 <!DOCTYPE html>
@@ -7,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title> Classe360 | Conselhos </title>
+    <title>Classe360 | Conselhos</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,172 +17,340 @@
 
     <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
     <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+
+    <style>
+        .conselhos-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+            gap: 22px;
+            align-items: start;
+        }
+
+        .conselhos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .conselho-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 20px;
+            border: 1px solid #E5EAE5;
+            border-radius: 12px;
+            background: #FFFFFF;
+            transition: border-color .2s, box-shadow .2s, transform .2s;
+        }
+
+        .conselho-item:hover {
+            border-color: #B7D6C4;
+            box-shadow: 0 5px 16px rgba(40, 107, 83, .07);
+            transform: translateY(-2px);
+        }
+
+        .conselho-info {
+            min-width: 0;
+        }
+
+        .conselho-etapa {
+            margin: 0 0 9px;
+            color: #303A35;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .conselho-curso {
+            margin: 0;
+            color: #7C8580;
+            font-size: 13px;
+        }
+
+        .conselho-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 12px;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .conselho-status.aberto {
+            color: #286B53;
+            background: #EAF5ED;
+        }
+
+        .conselho-status.finalizado {
+            color: #68716C;
+            background: #F0F2F0;
+        }
+
+        .status-ponto {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .botao-acessar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-shrink: 0;
+            padding: 11px 15px;
+            border: 1px solid #DCE9DF;
+            border-radius: 8px;
+            background: #F4F9F5;
+            color: #286B53;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .botao-acessar:hover {
+            background: #286B53;
+            color: white;
+            border-color: #286B53;
+        }
+
+        .botao-acessar span {
+            font-size: 19px;
+            line-height: 12px;
+        }
+
+        .andamento-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .andamento-item {
+            padding: 15px;
+            border-left: 3px solid #43866B;
+            border-radius: 7px;
+            background: #F6FAF6;
+        }
+
+        .andamento-item h3 {
+            margin: 0 0 6px;
+            color: #303A35;
+            font-size: 14px;
+        }
+
+        .andamento-item p {
+            margin: 0;
+            color: #7C8580;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            padding: 22px 12px;
+            color: #7C8580;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .notice {
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 900px) {
+            .conselhos-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .conselho-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .botao-acessar {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="layout">
+<div class="layout">
 
-        <!-- MENU LATERAL -->
+    <aside class="sidebar">
 
-        <aside class="sidebar">
+        <div class="brand">
+            Classe360
+            <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        </div>
 
-            <div class="brand">
-                Classe360
-                <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        <div class="profile">
+            <div class="profile-label">Coordenador conectado</div>
+            <div class="profile-name">{{ coordenador.nome_completo }}</div>
+            <div class="profile-course">{{ curso.nome }}</div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'home' %}">
+                <span class="menu-icon">•</span>
+                Visão geral
+            </a>
+
+            <a href="{% url 'turmas' %}">
+                <span class="menu-icon">•</span>
+                Turmas
+            </a>
+
+            <a href="{% url 'conselhos' %}" class="active">
+                <span class="menu-icon">•</span>
+                Conselhos
+            </a>
+
+            <a href="{% url 'importar_planilha' %}">
+                <span class="menu-icon">•</span>
+                Importar SUAP
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    Sair da conta
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            IFAL • Protótipo
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Conselhos</h1>
+                <p class="page-subtitle">
+                    Acompanhe os conselhos de classe do seu curso.
+                </p>
             </div>
+        </header>
 
-            <div class="profile">
+        <section class="notice">
+            Consulte os registros, acompanhe as etapas e acesse os conselhos cadastrados.
+        </section>
 
-                <div class="profile-label">
-                    Coordenador conectado
-                </div>
+        <section class="conselhos-layout">
 
-                <div class="profile-name">
-                    {{ coordenador.nome_completo }}
-                </div>
+            <!-- CONSELHOS CADASTRADOS -->
 
-                <div class="profile-course">
-                    {{ curso.nome }}
-                </div>
+            <div class="content-card">
 
-            </div>
+                <h2 class="section-title">Conselhos cadastrados</h2>
 
-            <div class="menu-title">MENU PRINCIPAL</div>
-
-            <nav class="menu">
-
-                <a href="{% url 'home' %}">
-                    <span class="menu-icon">•</span>
-                    Visão geral
-                </a>
-
-                <a href="{% url 'turmas' %}">
-                    <span class="menu-icon">•</span>
-                    Turmas
-                </a>
-
-                <a href="{% url 'conselhos' %}" class="active">
-                    <span class="menu-icon">•</span>
-                    Conselhos
-                </a>
-
-                <a href="{% url 'importar_planilha' %}">
-                    <span class="menu-icon">•</span>
-                    Importar SUAP
-                </a>
-
-                <form method="post" action="{% url 'logout' %}" class="logout-form">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-link">
-                        Sair da conta
-                    </button>
-                </form>
-
-            </nav>
-
-            <div class="sidebar-footer">
-                IFAL • Protótipo
-            </div>
-
-        </aside>
-        <!-- CONTEÚDO PRINCIPAL -->
-
-        <main class="main">
-
-            <!-- CABEÇALHO -->
-
-            <header class="topbar">
-
-                <div>
-                    <h1 class="page-title">
-                        Conselhos 
-                    </h1>
-
-                    <p class="page-subtitle">
-                        Organize reuniões, observações e deliberações.
-                    </p>
-                </div>
-
-            </header>
-
-
-            <!-- AVISO DE AMBIENTE VAZIO -->
-
-            <section class="notice">
-
-                Ambiente vazio: cadastre os dados para começar.
-                Nenhum dado demonstrativo será exibido.
-
-            </section>
-
-
-            <!-- CARTÕES DE INFORMAÇÃO -->
-
-            
-            <section class="bottom-grid">
-
-                <div class="content-card">
-                    <h2 class="section-title">Conselhos cadastrados</h2>
+                <div class="conselhos-lista">
 
                     {% for conselho in conselhos %}
-                        <div class="conselho-item">
-                            <a href="{% url 'turmas_conselho' conselho.id %}" class="turma-card">
-                                <span>Acessar conselho</span>
-                                <span class="turma-seta">›</span>
-                            </a>
-                            <h3>{{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}</h3>
-                            <p>Curso: {{ conselho.curso.nome }}</p>
-                            <p>Status: {{ conselho.get_status_display }}</p>
-                        </div>
-                    {% empty %}
-                        <p class="empty-state">
-                            Nenhum conselho cadastrado.
-                        </p>
-                        <span class="status-empty">Vazio</span>
-                    {% endfor %}
-                </div>
 
-                
-                <div class="content-card">
+                        <article class="conselho-item">
 
-                    <h2 class="section-title">
-                        Conselhos em andamento
-                    </h2>
+                            <div class="conselho-info">
 
-                    {% for conselho in conselhos %}
-                        {% if conselho.status == 'aberto' %}
-                            <div class="conselho-item">
-                                <h3>{{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}</h3>
+                                <h3 class="conselho-etapa">
+                                    {{ conselho.get_etapa_display }} · {{ conselho.ano_letivo }}
+                                </h3>
 
-                                <p>{{ conselho.curso.nome }}</p>
+                                <p class="conselho-curso">
+                                    {{ conselho.curso.nome }}
+                                </p>
 
-                                <span class="status-empty">
-                                    Em andamento
-                                </span>
+                                {% if conselho.status == 'aberto' %}
+                                    <span class="conselho-status aberto">
+                                        <span class="status-ponto"></span>
+                                        Em andamento
+                                    </span>
+                                {% else %}
+                                    <span class="conselho-status finalizado">
+                                        <span class="status-ponto"></span>
+                                        Finalizado
+                                    </span>
+                                {% endif %}
+
                             </div>
-                        {% endif %}
-                    {% endfor %}
 
-                    {% if not conselhos|length %}
+                            <a href="{% url 'turmas_conselho' conselho.id %}" class="botao-acessar">
+                                Acessar conselho
+                                <span>›</span>
+                            </a>
+
+                        </article>
+
+                    {% empty %}
+
                         <p class="empty-state">
-                            Nenhum conselho em andamento.
+                            Nenhum conselho cadastrado até o momento.
                         </p>
-                        <span class="status-empty">Vazio</span>
-                    {% else %}
-                        {% if not conselhos_abertos %}
-                            <p class="empty-state">
-                                Nenhum conselho em andamento.
-                            </p>
-                        {% endif %}
-                    {% endif %}
+
+                    {% endfor %}
 
                 </div>
 
+            </div>
 
-            </section>
-        </main>
-    </div>
+            <!-- CONSELHOS EM ANDAMENTO -->
+
+            <div class="content-card">
+
+                <h2 class="section-title">Conselhos em andamento</h2>
+
+                <div class="andamento-card">
+
+                    {% for conselho in conselhos_abertos %}
+
+                        <div class="andamento-item">
+
+                            <h3>
+                                {{ conselho.get_etapa_display }} · {{ conselho.ano_letivo }}
+                            </h3>
+
+                            <p>{{ conselho.curso.nome }}</p>
+
+                            <span class="conselho-status aberto">
+                                <span class="status-ponto"></span>
+                                Em andamento
+                            </span>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="empty-state">
+                            Não há conselhos em andamento.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
 </body>
 </html>
-   

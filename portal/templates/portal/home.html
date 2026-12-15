@@ -18,209 +18,425 @@
     <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
     <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
 
-   
+    <style>
+        .welcome {
+            margin-bottom: 24px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .dashboard-card {
+            min-width: 0;
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-heading .section-title {
+            margin: 0;
+        }
+
+        .card-counter {
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #EAF5ED;
+            color: #286B53;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .conselhos-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .conselho-home-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 17px;
+            border: 1px solid #E5EAE5;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+        .conselho-home-item:hover {
+            border-color: #A9CDB8;
+            background: #FAFCFA;
+            transform: translateY(-2px);
+        }
+
+        .conselho-home-info h3 {
+            margin: 0 0 7px;
+            color: #303A35;
+            font-size: 16px;
+        }
+
+        .conselho-home-info p {
+            margin: 0;
+            color: #7C8580;
+            font-size: 13px;
+        }
+
+        .conselho-home-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            background: #EAF5ED;
+            color: #286B53;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #43866B;
+        }
+
+        .conselho-home-seta {
+            color: #43866B;
+            font-size: 25px;
+        }
+
+        .atividades-lista {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .atividade-item {
+            display: flex;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid #E5EAE5;
+        }
+
+        .atividade-item:first-child {
+            padding-top: 0;
+        }
+
+        .atividade-item:last-child {
+            border-bottom: none;
+        }
+
+        .atividade-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: #EAF5ED;
+            color: #286B53;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .atividade-info {
+            min-width: 0;
+        }
+
+        .atividade-info h3 {
+            margin: 0 0 5px;
+            color: #303A35;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .atividade-info p {
+            margin: 0 0 5px;
+            color: #7C8580;
+            font-size: 12px;
+        }
+
+        .atividade-data {
+            color: #9AA29D;
+            font-size: 11px;
+        }
+
+        .empty-dashboard {
+            padding: 25px 12px;
+            color: #7C8580;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .atalho-card {
+            margin-top: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .atalho-card h2 {
+            margin: 0 0 8px;
+            color: #303A35;
+            font-size: 17px;
+        }
+
+        .atalho-card p {
+            margin: 0;
+            color: #7C8580;
+            font-size: 13px;
+        }
+
+        .atalho-link {
+            flex-shrink: 0;
+            padding: 11px 16px;
+            border-radius: 8px;
+            background: #286B53;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .atalho-link:hover {
+            background: #205640;
+        }
+
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .atalho-card {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .atalho-link {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="layout">
+<div class="layout">
 
-        <!-- MENU LATERAL -->
+    <aside class="sidebar">
 
-        <aside class="sidebar">
+        <div class="brand">
+            Classe360
+            <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        </div>
 
-            <div class="brand">
-                Classe360
-                <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        <div class="profile">
+            <div class="profile-label">Coordenador conectado</div>
+            <div class="profile-name">{{ coordenador.nome_completo }}</div>
+            <div class="profile-course">{{ curso.nome }}</div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'home' %}" class="active">
+                <span class="menu-icon">•</span>
+                Visão geral
+            </a>
+
+            <a href="{% url 'turmas' %}">
+                <span class="menu-icon">•</span>
+                Turmas
+            </a>
+
+            <a href="{% url 'conselhos' %}">
+                <span class="menu-icon">•</span>
+                Conselhos
+            </a>
+
+            <a href="{% url 'importar_planilha' %}">
+                <span class="menu-icon">•</span>
+                Importar SUAP
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    Sair da conta
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            IFAL • Protótipo
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">Visão geral</h1>
+                <p class="page-subtitle">
+                    Acompanhe a organização dos conselhos de classe.
+                </p>
             </div>
+        </header>
 
-            <!-- USUÁRIO LOGADO -->
+        <section class="notice">
+            Bem-vindo ao painel de gestão dos conselhos de classe
+            do curso de {{ curso.nome }}.
+        </section>
 
-            <div class="profile">
+        <section class="dashboard-grid">
 
-                <div class="profile-label">
-                    Coordenador conectado
-                </div>
+            <!-- CONSELHOS EM ANDAMENTO -->
 
-                <div class="profile-name">
-                    {{ coordenador.nome_completo }}
-                </div>
+            <div class="content-card dashboard-card">
 
-                <div class="profile-course">
-                    {{ curso.nome }}
-                </div>
+                <div class="card-heading">
+                    <h2 class="section-title">Conselhos em andamento</h2>
 
-            </div>
-
-            <!-- NAVEGAÇÃO -->
-
-            <div class="menu-title">
-                MENU PRINCIPAL
-            </div>
-
-            <nav class="menu">
-
-                <a href="{% url 'home' %}" class="active">
-                    <span class="menu-icon">•</span>
-                    Visão geral
-                </a>
-
-                <a href="{% url 'turmas' %}">
-                    <span class="menu-icon">•</span>
-                    Turmas
-                </a>
-
-                <a href="{% url 'conselhos' %}">
-                    <span class="menu-icon">•</span>
-                    Conselhos
-                </a>
-
-                <a href="{% url 'importar_planilha' %}">
-                    <span class="menu-icon">•</span>
-                    Importar SUAP
-                </a>
-
-                <form method="post" action="{% url 'logout' %}" class="logout-form">
-                    {% csrf_token %}
-                    <button type="submit" class="logout-link">
-                        Sair da conta
-                    </button>
-                </form>
-
-            </nav>
-
-            <div class="sidebar-footer">
-                IFAL • Protótipo
-            </div>
-
-        </aside>
-
-        <!-- CONTEÚDO PRINCIPAL -->
-
-        <main class="main">
-
-            <!-- CABEÇALHO -->
-
-            <header class="topbar">
-
-                <div>
-                    <h1 class="page-title">
-                        Visão geral
-                    </h1>
-
-                    <p class="page-subtitle">
-                        Acompanhe a organização dos conselhos de classe.
-                    </p>
-                </div>
-
-            </header>
-
-            <!-- AVISO -->
-
-            <section class="notice">
-
-                Bem-vindo ao painel de gestão dos conselhos de classe
-                do curso de {{ curso.nome }}.
-
-            </section>
-
-            <!-- CARTÕES DE INFORMAÇÃO -->
-
-            <section class="bottom-grid">
-
-                <!-- CONSELHOS EM ANDAMENTO -->
-
-                <div class="content-card">
-
-                    <h2 class="section-title">
-                        Conselhos em andamento
-                    </h2>
-
-                    <div class="conselho-home">
-
-                        {% for conselho in conselhos_em_andamento %}
-
-                            <a href="{% url 'turmas_conselho' conselho.id %}"
-                               class="conselho-home-item">
-
-                                <div class="conselho-home-info">
-
-                                    <h3>
-                                        {{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}
-                                    </h3>
-
-                                    <p>
-                                        Curso: {{ conselho.curso.nome }}
-                                    </p>
-
-                                    <span class="conselho-home-status">
-                                        Em andamento
-                                    </span>
-
-                                </div>
-
-                                <span class="conselho-home-seta">›</span>
-
-                            </a>
-
-                        {% empty %}
-
-                            <p class="empty-state">
-                                Nenhum conselho em andamento.
-                            </p>
-
-                            <span class="status-empty">
-                                Vazio
-                            </span>
-
-                        {% endfor %}
-
-                    </div>
-
-                </div>
-
-                <!-- ÚLTIMAS ATIVIDADES -->
-
-                <div class="content-card">
-
-                    <h2 class="section-title">
-                        Últimas atividades
-                    </h2>
-
-                    <p class="empty-state">
-                        Nenhuma atividade registrada.
-                    </p>
-
-                    <span class="status-empty">
-                        Vazio
+                    <span class="card-counter">
+                        {{ conselhos_em_andamento|length }}
                     </span>
+                </div>
+
+                <div class="conselhos-lista">
+
+                    {% for conselho in conselhos_em_andamento %}
+
+                        <a href="{% url 'turmas_conselho' conselho.id %}"
+                           class="conselho-home-item">
+
+                            <div class="conselho-home-info">
+
+                                <h3>
+                                    {{ conselho.get_etapa_display }} · {{ conselho.ano_letivo }}
+                                </h3>
+
+                                <p>{{ conselho.curso.nome }}</p>
+
+                                <span class="conselho-home-status">
+                                    <span class="status-dot"></span>
+                                    Em andamento
+                                </span>
+
+                            </div>
+
+                            <span class="conselho-home-seta">›</span>
+
+                        </a>
+
+                    {% empty %}
+
+                        <div class="empty-dashboard">
+                            Nenhum conselho em andamento no momento.
+                        </div>
+
+                    {% endfor %}
 
                 </div>
 
-            </section>
+            </div>
 
-            <!-- BOAS-VINDAS -->
+            <!-- ÚLTIMAS ATIVIDADES -->
 
-            <section class="welcome">
+            <div class="content-card dashboard-card">
 
-                <h2>
-                    Bem-vindo ao Classe360
-                </h2>
+                <div class="card-heading">
+                    <h2 class="section-title">Últimas atividades</h2>
+                    <span class="card-counter">Recentes</span>
+                </div>
+
+                <div class="atividades-lista">
+
+                    {% for importacao in ultimas_importacoes %}
+
+                        <div class="atividade-item">
+
+                            <div class="atividade-icon">↓</div>
+
+                            <div class="atividade-info">
+
+                                <h3>
+                                    {% if importacao.status == 'sucesso' %}
+                                        Importação concluída
+                                    {% else %}
+                                        Falha na importação
+                                    {% endif %}
+                                </h3>
+
+                                <p>
+                                    {{ importacao.arquivo }}
+                                    {% if importacao.turma %}
+                                        · Turma {{ importacao.turma.codigo }}
+                                    {% endif %}
+                                </p>
+
+                                <span class="atividade-data">
+                                    {{ importacao.data_importacao|date:"d/m/Y H:i" }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="empty-dashboard">
+                            Nenhuma importação registrada recentemente.
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ATALHO -->
+
+        <section class="content-card atalho-card">
+
+            <div>
+                <h2>Bem-vindo ao Classe360</h2>
 
                 <p>
-                    Acompanhe os conselhos de classe do seu curso
-                    diretamente pelo painel.
+                    Acesse as turmas e acompanhe os registros
+                    pedagógicos do seu curso.
                 </p>
+            </div>
 
-                <p class="instruction">
-                    Selecione uma opção no menu lateral para começar.
-                </p>
+            <a href="{% url 'turmas' %}" class="atalho-link">
+                Acessar turmas
+            </a>
 
-            </section>
+        </section>
 
-        </main>
+    </main>
 
-    </div>
+</div>
 
 </body>
 </html>
