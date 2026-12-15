@@ -7,7 +7,7 @@
 
 .importacao-card {
     width: 100%;
-    max-width: 850px;
+    max-width: none;
 }
 
 .importacao-descricao {
@@ -79,4 +79,200 @@
 
 .importacao-retorno {
     margin-top: 20px;
+}
+
+
+/* ========================================
+   HISTÓRICO DE IMPORTAÇÕES
+======================================== */
+
+.historico-section {
+    width: 100%;
+    margin-top: 28px;
+}
+
+.historico-card {
+    width: 100%;
+    padding: 26px;
+    background: var(--surface, #FFFFFF);
+    border: 1px solid var(--border, #E5EAE5);
+    border-radius: var(--radius, 8px);
+    box-shadow: var(--shadow, 0 2px 8px rgba(40, 107, 83, 0.04));
+}
+
+.historico-header {
+    margin-bottom: 22px;
+}
+
+.historico-header .section-title {
+    margin-bottom: 8px;
+}
+
+.historico-header .empty-state {
+    margin: 0;
+}
+
+.historico-tabela-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border, #E5EAE5);
+    border-radius: 8px;
+}
+
+.historico-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    text-align: left;
+}
+
+.historico-tabela thead {
+    background: var(--primary-light, #EAF5ED);
+}
+
+.historico-tabela th {
+    padding: 16px 14px;
+    color: var(--primary, #286B53);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.historico-tabela td {
+    padding: 16px 14px;
+    color: var(--text, #303A35);
+    border-top: 1px solid var(--border, #E5EAE5);
+    vertical-align: middle;
+}
+
+.historico-tabela tbody tr {
+    transition: background 0.2s ease;
+}
+
+.historico-tabela tbody tr:hover {
+    background: #F5FAF6;
+}
+
+.historico-tabela tbody tr:nth-child(even) {
+    background: #FAFCFA;
+}
+
+.historico-tabela tbody tr:nth-child(even):hover {
+    background: #F1F7F2;
+}
+
+/* Status das importações */
+
+.status-sucesso,
+.status-erro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-sucesso {
+    color: #286B53;
+    background: #EAF5ED;
+}
+
+.status-erro {
+    color: #B54747;
+    background: #FCECEC;
+}
+
+/* Histórico vazio */
+
+.historico-vazio {
+    padding: 35px 20px !important;
+    text-align: center;
+    color: var(--text-muted, #7C8580) !important;
+    font-size: 13px;
+}
+
+/* Responsividade */
+
+@media (max-width: 768px) {
+    .historico-card {
+        padding: 18px;
+    }
+
+    .historico-tabela {
+        min-width: 700px;
+    }
+
+    .historico-tabela th,
+    .historico-tabela td {
+        padding: 13px 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .historico-card {
+        padding: 14px;
+    }
+
+    .historico-header .section-title {
+        font-size: 17px;
+    }
+}
+
+/* AJUSTE DE ESPAÇAMENTO DA TABELA */
+
+.historico-tabela-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.historico-tabela {
+    width: 100%;
+    min-width: 760px;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.historico-tabela th,
+.historico-tabela td {
+    padding: 16px 18px !important;
+    text-align: left !important;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+/* Largura de cada coluna */
+
+.historico-tabela th:nth-child(1) {
+    width: 25%;
+}
+
+.historico-tabela th:nth-child(2) {
+    width: 19%;
+}
+
+.historico-tabela th:nth-child(3) {
+    width: 15%;
+}
+
+.historico-tabela th:nth-child(4) {
+    width: 12%;
+}
+
+.historico-tabela th:nth-child(5) {
+    width: 10%;
+}
+
+.historico-tabela th:nth-child(6) {
+    width: 19%;
+}
+
+.historico-tabela td:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

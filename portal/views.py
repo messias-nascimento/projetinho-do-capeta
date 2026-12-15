@@ -1,5 +1,5 @@
 
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from .forms import ImportacaoPlanilhaForm
@@ -7,14 +7,10 @@ from portal.services.leitor_excel import ler_planilha
 from portal.services.importador import importar_dados
 
 from .models import (
-    Coordenador,
-    Turma,
-    Aluno,
-    RegistroEtapa,
-    RegistroComponente,
+    Curso, Coordenador, Turma, Aluno,
+    Etapa, ComponenteEtapa, RegistroEtapa, RegistroComponente,
+    HistoricoImportacao 
 )
-
-
 @login_required
 def home(request):
     try:
@@ -64,6 +60,7 @@ def lista_turmas(request):
     return render(request, 'portal/turmas.html', context)
 
 
+
 @login_required
 def importar_planilha(request):
     try:
@@ -88,26 +85,37 @@ def importar_planilha(request):
             arquivo = form.cleaned_data['arquivo']
 
             try:
-                # Lê e valida a planilha
                 dados = ler_planilha(arquivo)
-
-                # Grava os dados no banco
                 resultado = importar_dados(dados, turma)
 
-                return render(request, 'portal/importacao.html', {
-                    'form': ImportacaoPlanilhaForm(
-                        coordenador=coordenador
-                    ),
-                    'coordenador': coordenador,
-                    'sucesso': True,
-                    'turma': turma,
-                    'resultado': resultado,
-                })
+                HistoricoImportacao.objects.create(
+                    arquivo=arquivo.name,
+                    turma=turma,
+                    quantidade_alunos=resultado['alunos'],
+                    status='sucesso',
+                    mensagem='Importação concluída com sucesso.'
+                )
+
+                return redirect('importar_planilha')
 
             except ValueError as erro:
+                HistoricoImportacao.objects.create(
+                    arquivo=arquivo.name,
+                    turma=turma,
+                    status='erro',
+                    mensagem=str(erro)
+                )
+
                 form.add_error('arquivo', str(erro))
 
             except Exception:
+                HistoricoImportacao.objects.create(
+                    arquivo=arquivo.name,
+                    turma=turma,
+                    status='erro',
+                    mensagem='Ocorreu um erro durante a importação.'
+                )
+
                 form.add_error(
                     None,
                     'Ocorreu um erro durante a importação. '
@@ -119,9 +127,14 @@ def importar_planilha(request):
             coordenador=coordenador
         )
 
+    historico = HistoricoImportacao.objects.filter(
+        turma__curso=coordenador.curso
+    )
+
     return render(request, 'portal/importacao.html', {
         'form': form,
         'coordenador': coordenador,
+        'historico': historico,
     })
 
 @login_required

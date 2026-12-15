@@ -220,3 +220,38 @@ class RegistroComponente(models.Model):
             )
         ]
 
+class HistoricoImportacao(models.Model):
+
+    STATUS_CHOICES = [
+        ('sucesso', 'Concluída'),
+        ('erro', 'Falha'),
+    ]
+
+    arquivo = models.CharField(max_length=255)
+
+    data_importacao = models.DateTimeField(auto_now_add=True)
+
+    turma = models.ForeignKey(
+        Turma,
+        on_delete=models.PROTECT,
+        related_name='historico_importacoes',
+        null=True,
+        blank=True
+    )
+
+    quantidade_alunos = models.PositiveIntegerField(default=0)
+
+    quantidade_cadastrados = models.PositiveIntegerField(default=0)
+
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES
+    )
+
+    mensagem = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ['-data_importacao']
+
+    def __str__(self):
+        return f'{self.arquivo} - {self.get_status_display()}'

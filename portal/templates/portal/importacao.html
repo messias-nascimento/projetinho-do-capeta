@@ -1,6 +1,6 @@
 
 {% load static %}
-
+{% load tz %}
 <!DOCTYPE html>
 <html lang="pt-br">
 
@@ -116,13 +116,100 @@
                         </button>
                     </form>
 
-                    {% if turma and arquivo %}
-                        <section class="notice importacao-retorno">
-                            Arquivo recebido: {{ arquivo.name }}.
-                            Turma selecionada: {{ turma.codigo }}.
-                            A importação ainda não foi realizada.
-                        </section>
-                    {% endif %}
+                </div>
+
+            </section>
+
+            <!-- HISTÓRICO DE IMPORTAÇÕES -->
+
+            <section class="historico-section">
+
+                <div class="content-card historico-card">
+
+                    <div class="historico-header">
+                        <div>
+                            <h2 class="section-title">
+                                Histórico de importações
+                            </h2>
+
+                            <p class="empty-state">
+                                Acompanhe os arquivos enviados e seus resultados.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="historico-tabela-container">
+
+                        <table class="historico-tabela">
+
+                            <thead>
+                                <tr>
+                                    <th>Arquivo</th>
+                                    <th>Data</th>
+                                    <th>Curso</th>
+                                    <th>Turma</th>
+                                    <th>Alunos</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for registro in historico %}
+
+                                    <tr>
+                                        <td>{{ registro.arquivo }}</td>
+
+                                        <td>
+                                            {{ registro.data_importacao|date:"d/m/Y H:i" }}
+                                        </td>
+
+                                        <td>
+                                            {% if registro.turma %}
+                                                {{ registro.turma.curso.nome }}
+                                            {% else %}
+                                                Não identificado
+                                            {% endif %}
+                                        </td>
+
+                                        <td>
+                                            {% if registro.turma %}
+                                                {{ registro.turma.codigo }}
+                                            {% else %}
+                                                Não identificada
+                                            {% endif %}
+                                        </td>
+
+                                        <td>{{ registro.quantidade_alunos }}</td>
+
+                                        <td>
+                                            {% if registro.status == 'sucesso' %}
+                                                <span class="status-sucesso">
+                                                    Concluída
+                                                </span>
+                                            {% else %}
+                                                <span class="status-erro">
+                                                    Falha
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+
+                                {% empty %}
+
+                                    <tr>
+                                        <td colspan="6" class="historico-vazio">
+                                            Nenhuma importação registrada ainda.
+                                        </td>
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
 
                 </div>
 
