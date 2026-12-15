@@ -1,0 +1,215 @@
+
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Alunos do Conselho</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+
+    <style>
+        .lista-alunos {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .aluno-card {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #E5EAE5;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #303A35;
+            transition: 0.2s;
+        }
+
+        .aluno-card:hover {
+            border-color: #286B53;
+            transform: translateY(-2px);
+        }
+
+        .aluno-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #EAF5ED;
+            color: #286B53;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .aluno-info {
+            flex: 1;
+        }
+
+        .aluno-info h3 {
+            margin: 0 0 5px;
+        }
+
+        .aluno-info p {
+            margin: 0;
+            color: #7C8580;
+            font-size: 13px;
+        }
+
+        .aluno-seta {
+            font-size: 25px;
+            color: #286B53;
+        }
+
+        .contador-alunos {
+            color: #7C8580;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Classe360
+            <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        </div>
+
+        <div class="profile">
+            <div class="profile-label">Coordenador conectado</div>
+            <div class="profile-name">{{ coordenador.nome_completo }}</div>
+            <div class="profile-course">{{ coordenador.curso.nome }}</div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'home' %}">
+                <span class="menu-icon">•</span>
+                Visão geral
+            </a>
+
+            <a href="{% url 'turmas' %}">
+                <span class="menu-icon">•</span>
+                Turmas
+            </a>
+
+            <a href="{% url 'conselhos' %}" class="active">
+                <span class="menu-icon">•</span>
+                Conselhos
+            </a>
+
+            <a href="{% url 'importar_planilha' %}">
+                <span class="menu-icon">•</span>
+                Importar SUAP
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    Sair da conta
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            IFAL • Protótipo
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">
+                    Turma {{ turma.codigo }}
+                </h1>
+
+                <p class="page-subtitle">
+                    Alunos participantes do conselho de classe.
+                </p>
+            </div>
+        </header>
+
+        <section class="notice">
+            {{ conselho.get_etapa_display }} de {{ conselho.ano_letivo }}
+            | Curso: {{ conselho.curso.nome }}
+            | Situação: {{ conselho.get_status_display }}
+        </section>
+
+        <section class="content-card">
+
+            <h2 class="section-title">
+                Alunos da turma
+            </h2>
+
+            <p class="contador-alunos">
+                {{ alunos|length }} aluno(s) encontrado(s)
+            </p>
+
+            <div class="lista-alunos">
+
+                {% for aluno in alunos %}
+
+                    <a href="{% url 'detalhes_aluno_conselho' conselho.id turma.codigo aluno.id %}"
+                       class="aluno-card">
+
+                        <div class="aluno-avatar">
+                            {{ aluno.nome_completo|first|upper }}
+                        </div>
+
+                        <div class="aluno-info">
+                            <h3>{{ aluno.nome_completo }}</h3>
+                            <p>Consultar registro individual</p>
+                        </div>
+
+                        <span class="aluno-seta">›</span>
+
+                    </a>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        Nenhum aluno cadastrado nesta turma.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <p>
+            <a href="{% url 'turmas_conselho' conselho.id %}">
+                ← Voltar para as turmas
+            </a>
+        </p>
+
+    </main>
+
+</div>
+
+</body>
+</html>

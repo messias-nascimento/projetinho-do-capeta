@@ -32,9 +32,19 @@
             </div>
 
             <div class="profile">
-                <div class="profile-label">Coordenador conectado</div>
-                <div class="profile-name">{{ coordenador.nome_completo }}</div>
-                <div class="profile-course">{{ coordenador.curso.nome }}</div>
+
+                <div class="profile-label">
+                    Coordenador conectado
+                </div>
+
+                <div class="profile-name">
+                    {{ coordenador.nome_completo }}
+                </div>
+
+                <div class="profile-course">
+                    {{ curso.nome }}
+                </div>
+
             </div>
 
             <div class="menu-title">MENU PRINCIPAL</div>
@@ -108,43 +118,70 @@
 
             <!-- CARTÕES DE INFORMAÇÃO -->
 
+            
             <section class="bottom-grid">
 
-                <!-- CONSELHOS AGENDADOS -->
-
                 <div class="content-card">
+                    <h2 class="section-title">Conselhos cadastrados</h2>
 
-                    <h2 class="section-title">
-                        Conselhos agendados
-                    </h2>
-
-                    <p class="empty-state">
-                        Nenhum registro cadatrado.
-                    </p>
-
-                    <span class="status-empty">
-                        Vazio
-                    </span>
-
+                    {% for conselho in conselhos %}
+                        <div class="conselho-item">
+                            <a href="{% url 'turmas_conselho' conselho.id %}" class="turma-card">
+                                <span>Acessar conselho</span>
+                                <span class="turma-seta">›</span>
+                            </a>
+                            <h3>{{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}</h3>
+                            <p>Curso: {{ conselho.curso.nome }}</p>
+                            <p>Status: {{ conselho.get_status_display }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="empty-state">
+                            Nenhum conselho cadastrado.
+                        </p>
+                        <span class="status-empty">Vazio</span>
+                    {% endfor %}
                 </div>
 
-
-                <!-- CONSELHOS EM ANDAMENTO -->
-
+                
                 <div class="content-card">
 
                     <h2 class="section-title">
                         Conselhos em andamento
                     </h2>
 
-                    <p class="empty-state">
-                        Nenhum item disponível.
-                    </p>
+                    {% for conselho in conselhos %}
+                        {% if conselho.status == 'aberto' %}
+                            <div class="conselho-item">
+                                <h3>{{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}</h3>
 
-                    <span class="status-empty">
-                        Vazio
-                    </span>
+                                <p>{{ conselho.curso.nome }}</p>
+
+                                <span class="status-empty">
+                                    Em andamento
+                                </span>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if not conselhos|length %}
+                        <p class="empty-state">
+                            Nenhum conselho em andamento.
+                        </p>
+                        <span class="status-empty">Vazio</span>
+                    {% else %}
+                        {% if not conselhos_abertos %}
+                            <p class="empty-state">
+                                Nenhum conselho em andamento.
+                            </p>
+                        {% endif %}
+                    {% endif %}
 
                 </div>
 
+
             </section>
+        </main>
+    </div>
+</body>
+</html>
+   

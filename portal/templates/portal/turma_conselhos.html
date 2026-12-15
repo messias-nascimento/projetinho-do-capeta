@@ -1,0 +1,197 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Turmas do Conselho</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+
+    <style>
+        .acoes-conselho {
+            display: flex;
+            justify-content: flex-end;
+            margin: 20px 0;
+        }
+
+        .botao-encerrar {
+            background: #B54747;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: Inter, sans-serif;
+            transition: background 0.2s;
+        }
+
+        .botao-encerrar:hover {
+            background: #963737;
+        }
+
+        .aviso-finalizado {
+            color: #286B53;
+            background: #EAF5ED;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Classe360
+            <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        </div>
+
+        <div class="profile">
+            <div class="profile-label">Coordenador conectado</div>
+            <div class="profile-name">{{ coordenador.nome_completo }}</div>
+            <div class="profile-course">{{ coordenador.curso.nome }}</div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'home' %}">
+                <span class="menu-icon">•</span>
+                Visão geral
+            </a>
+
+            <a href="{% url 'turmas' %}">
+                <span class="menu-icon">•</span>
+                Turmas
+            </a>
+
+            <a href="{% url 'conselhos' %}" class="active">
+                <span class="menu-icon">•</span>
+                Conselhos
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    Sair da conta
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            IFAL • Protótipo
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">
+                    {{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}
+                </h1>
+
+                <p class="page-subtitle">
+                    Turmas participantes do Conselho de Classe.
+                </p>
+            </div>
+        </header>
+
+        <section class="notice">
+            Curso: {{ conselho.curso.nome }}
+            | Situação: {{ conselho.get_status_display }}
+        </section>
+
+        {% if conselho.status == 'aberto' %}
+
+            <div class="acoes-conselho">
+                <form method="POST"
+                      action="{% url 'encerrar_conselho' conselho.id %}"
+                      onsubmit="return confirm('Tem certeza de que deseja encerrar este conselho? Após o encerramento, os registros não poderão mais ser alterados.');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="botao-encerrar">
+                        Encerrar conselho
+                    </button>
+
+                </form>
+            </div>
+
+        {% else %}
+
+            <div class="aviso-finalizado">
+                Este conselho já foi finalizado e está disponível apenas para consulta.
+            </div>
+
+        {% endif %}
+
+        <section class="content-card">
+
+            <h2 class="section-title">
+                Turmas participantes
+            </h2>
+
+            <div class="turmas-grid">
+
+                {% for turma in turmas %}
+
+                    <a href="{% url 'alunos_conselho' conselho.id turma.codigo %}"
+                       class="turma-card">
+
+                        <div class="turma-info">
+                            <span class="turma-codigo">
+                                {{ turma.codigo }}
+                            </span>
+
+                            <span class="turma-detalhes">
+                                {{ turma.get_serie_display }} •
+                                {{ turma.get_turno_display }}
+                            </span>
+                        </div>
+
+                        <span class="turma-seta">›</span>
+
+                    </a>
+
+                {% empty %}
+
+                    <p class="empty-state">
+                        Nenhuma turma vinculada a este conselho.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        <p>
+            <a href="{% url 'conselhos' %}">← Voltar para Conselhos</a>
+        </p>
+
+    </main>
+
+</div>
+
+</body>
+</html>

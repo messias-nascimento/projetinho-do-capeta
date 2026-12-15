@@ -11,8 +11,9 @@ from django.db import IntegrityError, transaction
 from .models import (
     Curso, Coordenador, Turma, Aluno,
     Etapa, ComponenteEtapa, RegistroEtapa, RegistroComponente,
-    HistoricoImportacao, TurmaConselho,
+    HistoricoImportacao, TurmaConselho, ConselhoClasse, RegistroConselho,
 )
+
 @login_required
 def home(request):
     try:
@@ -30,13 +31,25 @@ def home(request):
         curso=coordenador.curso
     ).order_by('codigo')
 
+    conselhos_em_andamento = (
+        ConselhoClasse.objects
+        .filter(
+            curso=coordenador.curso,
+            status='aberto'
+        )
+        .prefetch_related('turmas')
+        .order_by('-ano_letivo', 'etapa')
+    )
+
     context = {
         'coordenador': coordenador,
         'curso': coordenador.curso,
         'turmas': turmas,
+        'conselhos_em_andamento': conselhos_em_andamento,
     }
 
     return render(request, 'portal/home.html', context)
+
 @login_required
 def lista_turmas(request):
     try:
@@ -348,6 +361,258 @@ def criar_conselho(request):
     })
 
 
+
 @login_required
 def conselhos(request):
-    return render(request, 'portal/conselhos.html')  
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    conselhos = (
+        ConselhoClasse.objects
+        .filter(curso=coordenador.curso)
+        .prefetch_related('turmas')
+        .order_by('-ano_letivo', 'etapa')
+    )
+    conselhos_abertos = conselhos.filter(status='aberto')
+
+    return render(request, 'portal/conselhos.html', {
+        'coordenador': coordenador,
+        'curso': coordenador.curso,
+        'conselhos': conselhos,
+        'conselhos_abertos': conselhos_abertos,
+
+    })
+
+
+@login_required
+def turmas_conselho(request, conselho_id):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    try:
+        conselho = ConselhoClasse.objects.get(
+            id=conselho_id,
+            curso=coordenador.curso
+        )
+    except ConselhoClasse.DoesNotExist:
+        return HttpResponseForbidden(
+            'Conselho não encontrado ou sem permissão de acesso.'
+        )
+
+    turmas = conselho.turmas.all().order_by('codigo')
+
+    return render(request, 'portal/turma_conselhos.html', {
+    'coordenador': coordenador,
+    'turmas': turmas,
+    'conselho': conselho,
+    })
+
+@login_required
+def alunos_conselho(request, conselho_id, codigo):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    try:
+        conselho = ConselhoClasse.objects.get(
+            id=conselho_id,
+            curso=coordenador.curso
+        )
+    except ConselhoClasse.DoesNotExist:
+        return HttpResponseForbidden(
+            'Conselho não encontrado ou sem permissão de acesso.'
+        )
+
+    try:
+        turma = conselho.turmas.get(codigo=codigo)
+    except Turma.DoesNotExist:
+        return HttpResponseForbidden(
+            'Esta turma não pertence ao conselho selecionado.'
+        )
+
+    alunos = turma.alunos.all().order_by('nome_completo')
+
+    return render(request, 'portal/alunos_conselho.html', {
+        'coordenador': coordenador,
+        'conselho': conselho,
+        'turma': turma,
+        'alunos': alunos,
+    })
+
+
+
+
+@login_required
+def detalhes_aluno_conselho(request, conselho_id, codigo, aluno_id):
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    try:
+        conselho = ConselhoClasse.objects.get(
+            id=conselho_id,
+            curso=coordenador.curso
+        )
+    except ConselhoClasse.DoesNotExist:
+        return HttpResponseForbidden(
+            'Conselho não encontrado ou sem permissão de acesso.'
+        )
+
+    try:
+        turma = conselho.turmas.get(codigo=codigo)
+    except Turma.DoesNotExist:
+        return HttpResponseForbidden(
+            'Esta turma não pertence ao conselho selecionado.'
+        )
+
+    try:
+        aluno = Aluno.objects.get(
+            id=aluno_id,
+            turma=turma
+        )
+    except Aluno.DoesNotExist:
+        return HttpResponseForbidden(
+            'Aluno não encontrado nesta turma.'
+        )
+
+    registro, criado = RegistroConselho.objects.get_or_create(
+        conselho=conselho,
+        aluno=aluno
+    )
+
+    # Busca a etapa correspondente ao conselho
+    registro_etapa = RegistroEtapa.objects.filter(
+        aluno=aluno,
+        etapa__turma=turma,
+        etapa__nome=conselho.etapa
+    ).select_related('etapa').first()
+
+    etapas = []
+
+    if registro_etapa:
+        registros_componentes = RegistroComponente.objects.filter(
+            aluno=aluno,
+            componente__etapa=registro_etapa.etapa
+        ).select_related('componente')
+
+        registros_por_componente = {
+            item.componente_id: item
+            for item in registros_componentes
+        }
+
+        componentes = []
+
+        for componente in registro_etapa.etapa.componentes.all():
+            item = registros_por_componente.get(componente.id)
+
+            componentes.append({
+                'codigo': componente.codigo,
+                'nome': NOMES_COMPONENTES.get(
+                    componente.codigo,
+                    componente.codigo
+                ),
+                'carga_horaria': componente.carga_horaria,
+                'nota': item.nota if item else '',
+                'faltas': item.faltas if item else '',
+                'situacao': item.situacao if item else '',
+            })
+
+        etapas.append({
+            'nome': registro_etapa.etapa.get_nome_display(),
+            'media': registro_etapa.media,
+            'componentes': componentes,
+        })
+
+    if request.method == 'POST':
+        if conselho.status == 'finalizado':
+            return HttpResponseForbidden(
+                'Este conselho já foi finalizado e não permite alterações.'
+            )
+
+        registro.observacoes = request.POST.get('observacoes', '')
+        registro.dificuldades = request.POST.get('dificuldades', '')
+        registro.avancos = request.POST.get('avancos', '')
+        registro.encaminhamentos = request.POST.get('encaminhamentos', '')
+        registro.parecer_final = request.POST.get('parecer_final', '')
+
+        registro.save()
+
+        messages.success(request, 'Registro do aluno salvo com sucesso!')
+
+        return redirect(
+            'detalhes_aluno_conselho',
+            conselho_id=conselho.id,
+            codigo=turma.codigo,
+            aluno_id=aluno.id
+        )
+
+    return render(request, 'portal/detalhes_aluno_conselho.html', {
+        'coordenador': coordenador,
+        'conselho': conselho,
+        'turma': turma,
+        'aluno': aluno,
+        'registro': registro,
+        'etapas': etapas,
+    })
+
+@login_required
+def encerrar_conselho(request, conselho_id):
+    if request.method != 'POST':
+        return HttpResponseForbidden(
+            'O encerramento deve ser realizado por uma solicitação POST.'
+        )
+
+    try:
+        coordenador = Coordenador.objects.select_related(
+            'curso'
+        ).get(usuario=request.user)
+    except Coordenador.DoesNotExist:
+        return HttpResponseForbidden(
+            'Este usuário não possui cadastro de coordenador.'
+        )
+
+    try:
+        conselho = ConselhoClasse.objects.get(
+            id=conselho_id,
+            curso=coordenador.curso
+        )
+    except ConselhoClasse.DoesNotExist:
+        return HttpResponseForbidden(
+            'Conselho não encontrado ou sem permissão de acesso.'
+        )
+
+    if conselho.status == 'finalizado':
+        messages.warning(request, 'Este conselho já foi finalizado.')
+        return redirect('conselhos')
+
+    from django.utils import timezone
+
+    conselho.status = 'finalizado'
+    conselho.data_finalizacao = timezone.now()
+    conselho.save(update_fields=['status', 'data_finalizacao'])
+
+    messages.success(request, 'Conselho finalizado com sucesso!')
+
+    return redirect('conselhos')

@@ -1,0 +1,379 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Classe360 | Registro do Aluno</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+
+    <style>
+        .formulario-conselho {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .campo-registro {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo-registro label {
+            font-weight: 600;
+            color: #303A35;
+        }
+
+        .campo-registro textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 14px;
+            border: 1px solid #E5EAE5;
+            border-radius: 8px;
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+
+        .campo-registro textarea:focus {
+            outline: none;
+            border-color: #286B53;
+        }
+
+        .botao-salvar {
+            background: #286B53;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 13px 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .botao-salvar:hover {
+            background: #205640;
+        }
+
+        .aviso-finalizado {
+            padding: 15px;
+            background: #EAF5ED;
+            border-radius: 8px;
+            color: #286B53;
+        }
+
+        .mensagem-sucesso {
+            padding: 12px 15px;
+            margin-bottom: 18px;
+            background: #EAF5ED;
+            color: #286B53;
+            border-radius: 8px;
+        }
+
+        .notas-card {
+            margin-bottom: 24px;
+        }
+
+        .tabela-notas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .tabela-notas th,
+        .tabela-notas td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #E5EAE5;
+            text-align: left;
+        }
+
+        .tabela-notas th {
+            background: #EAF5ED;
+            color: #286B53;
+            font-weight: 600;
+        }
+
+        .media-aluno {
+            margin-top: 18px;
+            padding: 15px;
+            background: #EAF5ED;
+            border-radius: 8px;
+            color: #286B53;
+            font-weight: 700;
+        }
+
+        .sem-notas {
+            padding: 15px;
+            background: #F8FAF7;
+            border-radius: 8px;
+            color: #7C8580;
+        }
+
+        .tabela-container {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            Classe360
+            <span class="brand-subtitle">GESTÃO DO CONSELHO</span>
+        </div>
+
+        <div class="profile">
+            <div class="profile-label">Coordenador conectado</div>
+            <div class="profile-name">{{ coordenador.nome_completo }}</div>
+            <div class="profile-course">{{ coordenador.curso.nome }}</div>
+        </div>
+
+        <div class="menu-title">MENU PRINCIPAL</div>
+
+        <nav class="menu">
+
+            <a href="{% url 'home' %}">
+                <span class="menu-icon">•</span>
+                Visão geral
+            </a>
+
+            <a href="{% url 'turmas' %}">
+                <span class="menu-icon">•</span>
+                Turmas
+            </a>
+
+            <a href="{% url 'conselhos' %}" class="active">
+                <span class="menu-icon">•</span>
+                Conselhos
+            </a>
+
+            <a href="{% url 'importar_planilha' %}">
+                <span class="menu-icon">•</span>
+                Importar SUAP
+            </a>
+
+            <form method="post" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    Sair da conta
+                </button>
+            </form>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            IFAL • Protótipo
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1 class="page-title">
+                    {{ aluno.nome_completo }}
+                </h1>
+
+                <p class="page-subtitle">
+                    Registro individual do conselho de classe.
+                </p>
+            </div>
+        </header>
+
+        <section class="notice">
+            Turma {{ turma.codigo }}
+            | {{ conselho.get_etapa_display }} de {{ conselho.ano_letivo }}
+            | {{ conselho.get_status_display }}
+        </section>
+
+        <!-- NOTAS DO ALUNO -->
+
+        <section class="content-card notas-card">
+
+            <h2 class="section-title">
+                Desempenho acadêmico
+            </h2>
+
+            <p class="page-subtitle">
+                Notas e frequência referentes à etapa deste conselho.
+            </p>
+
+            {% for etapa in etapas %}
+
+                <div class="tabela-container">
+
+                    <table class="tabela-notas">
+
+                        <thead>
+                            <tr>
+                                <th>Componente curricular</th>
+                                <th>Carga horária</th>
+                                <th>Nota</th>
+                                <th>Faltas</th>
+                                <th>Situação</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for componente in etapa.componentes %}
+
+                                <tr>
+                                    <td>{{ componente.nome }}</td>
+                                    <td>{{ componente.carga_horaria }}</td>
+                                    <td>{{ componente.nota|default:"-" }}</td>
+                                    <td>{{ componente.faltas|default:"-" }}</td>
+                                    <td>{{ componente.situacao|default:"-" }}</td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5">
+                                        Nenhum componente encontrado nesta etapa.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="media-aluno">
+                    Média da etapa: {{ etapa.media|default:"Não informada" }}
+                </div>
+
+            {% empty %}
+
+                <div class="sem-notas">
+                    Não existem registros de notas para este aluno na etapa do conselho.
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <!-- REGISTRO DO CONSELHO -->
+
+        <section class="content-card">
+
+            <h2 class="section-title">
+                Registro individual
+            </h2>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mensagem-sucesso">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" class="formulario-conselho">
+
+                {% csrf_token %}
+
+                <div class="campo-registro">
+                    <label for="observacoes">Observações</label>
+                    <textarea
+                        id="observacoes"
+                        name="observacoes"
+                        placeholder="Registre observações sobre o aluno..."
+                        {% if conselho.status == 'finalizado' %}disabled{% endif %}
+                    >{{ registro.observacoes }}</textarea>
+                </div>
+
+                <div class="campo-registro">
+                    <label for="dificuldades">Dificuldades</label>
+                    <textarea
+                        id="dificuldades"
+                        name="dificuldades"
+                        placeholder="Registre as dificuldades identificadas..."
+                        {% if conselho.status == 'finalizado' %}disabled{% endif %}
+                    >{{ registro.dificuldades }}</textarea>
+                </div>
+
+                <div class="campo-registro">
+                    <label for="avancos">Avanços</label>
+                    <textarea
+                        id="avancos"
+                        name="avancos"
+                        placeholder="Registre os avanços do aluno..."
+                        {% if conselho.status == 'finalizado' %}disabled{% endif %}
+                    >{{ registro.avancos }}</textarea>
+                </div>
+
+                <div class="campo-registro">
+                    <label for="encaminhamentos">Encaminhamentos</label>
+                    <textarea
+                        id="encaminhamentos"
+                        name="encaminhamentos"
+                        placeholder="Registre os encaminhamentos necessários..."
+                        {% if conselho.status == 'finalizado' %}disabled{% endif %}
+                    >{{ registro.encaminhamentos }}</textarea>
+                </div>
+
+                <div class="campo-registro">
+                    <label for="parecer_final">Parecer final</label>
+                    <textarea
+                        id="parecer_final"
+                        name="parecer_final"
+                        placeholder="Registre o parecer final do conselho..."
+                        {% if conselho.status == 'finalizado' %}disabled{% endif %}
+                    >{{ registro.parecer_final }}</textarea>
+                </div>
+
+                {% if conselho.status == 'aberto' %}
+
+                    <div>
+                        <button type="submit" class="botao-salvar">
+                            Salvar registro
+                        </button>
+                    </div>
+
+                {% else %}
+
+                    <p class="aviso-finalizado">
+                        Este conselho foi finalizado. O registro está disponível
+                        apenas para consulta.
+                    </p>
+
+                {% endif %}
+
+            </form>
+
+        </section>
+
+        <p>
+            <a href="{% url 'alunos_conselho' conselho.id turma.codigo %}">
+                ← Voltar para os alunos
+            </a>
+        </p>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -21,4 +21,26 @@ urlpatterns = [
     name='criar_conselho'
     ),
     path('conselhos/', views.conselhos, name='conselhos'),
+    path(
+        'conselhos/<int:conselho_id>/turma/<str:codigo>/',
+        views.alunos_conselho,
+        name='alunos_conselho'
+    ),
+    path(
+        'conselhos/<int:conselho_id>/turma/<str:codigo>/aluno/<int:aluno_id>/',
+        views.detalhes_aluno_conselho,
+        name='detalhes_aluno_conselho'
+    ),
+    path(
+        'conselhos/<int:conselho_id>/',
+        views.turmas_conselho,
+        name='turmas_conselho'
+    ),
+
+    path(
+        'conselhos/<int:conselho_id>/encerrar/',
+        views.encerrar_conselho,
+        name='encerrar_conselho'
+    ),
+
 ]

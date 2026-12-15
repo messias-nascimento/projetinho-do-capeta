@@ -17,6 +17,8 @@
 
     <link rel="stylesheet" href="{% static 'portal/css/global.css' %}">
     <link rel="stylesheet" href="{% static 'portal/css/home.css' %}">
+
+   
 </head>
 
 <body>
@@ -78,14 +80,12 @@
                     Importar SUAP
                 </a>
 
-
                 <form method="post" action="{% url 'logout' %}" class="logout-form">
                     {% csrf_token %}
                     <button type="submit" class="logout-link">
                         Sair da conta
                     </button>
                 </form>
-
 
             </nav>
 
@@ -94,7 +94,6 @@
             </div>
 
         </aside>
-
 
         <!-- CONTEÚDO PRINCIPAL -->
 
@@ -116,22 +115,20 @@
 
             </header>
 
-
-            <!-- AVISO DE AMBIENTE VAZIO -->
+            <!-- AVISO -->
 
             <section class="notice">
 
-                Ambiente vazio: cadastre os dados para começar.
-                Nenhum dado demonstrativo será exibido.
+                Bem-vindo ao painel de gestão dos conselhos de classe
+                do curso de {{ curso.nome }}.
 
             </section>
-
 
             <!-- CARTÕES DE INFORMAÇÃO -->
 
             <section class="bottom-grid">
 
-                <!-- CONSELHOS -->
+                <!-- CONSELHOS EM ANDAMENTO -->
 
                 <div class="content-card">
 
@@ -139,18 +136,50 @@
                         Conselhos em andamento
                     </h2>
 
-                    <p class="empty-state">
-                        Nenhum item disponível.
-                    </p>
+                    <div class="conselho-home">
 
-                    <span class="status-empty">
-                        Vazio
-                    </span>
+                        {% for conselho in conselhos_em_andamento %}
+
+                            <a href="{% url 'turmas_conselho' conselho.id %}"
+                               class="conselho-home-item">
+
+                                <div class="conselho-home-info">
+
+                                    <h3>
+                                        {{ conselho.get_etapa_display }} - {{ conselho.ano_letivo }}
+                                    </h3>
+
+                                    <p>
+                                        Curso: {{ conselho.curso.nome }}
+                                    </p>
+
+                                    <span class="conselho-home-status">
+                                        Em andamento
+                                    </span>
+
+                                </div>
+
+                                <span class="conselho-home-seta">›</span>
+
+                            </a>
+
+                        {% empty %}
+
+                            <p class="empty-state">
+                                Nenhum conselho em andamento.
+                            </p>
+
+                            <span class="status-empty">
+                                Vazio
+                            </span>
+
+                        {% endfor %}
+
+                    </div>
 
                 </div>
 
-
-                <!-- ATIVIDADES -->
+                <!-- ÚLTIMAS ATIVIDADES -->
 
                 <div class="content-card">
 
@@ -159,7 +188,7 @@
                     </h2>
 
                     <p class="empty-state">
-                        Nenhum item disponível.
+                        Nenhuma atividade registrada.
                     </p>
 
                     <span class="status-empty">
@@ -169,7 +198,6 @@
                 </div>
 
             </section>
-
 
             <!-- BOAS-VINDAS -->
 
@@ -180,7 +208,8 @@
                 </h2>
 
                 <p>
-                    Quando houver dados cadastrados, eles aparecerão nesta área.
+                    Acompanhe os conselhos de classe do seu curso
+                    diretamente pelo painel.
                 </p>
 
                 <p class="instruction">
